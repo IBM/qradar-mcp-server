@@ -6,6 +6,7 @@ Supports both stdio (for Claude Desktop) and HTTP/SSE (for containers/web).
 """
 
 import os
+import hmac
 import logging
 import asyncio
 import argparse
@@ -67,7 +68,7 @@ def _check_auth(request) -> bool:
     if not auth_header.startswith("Bearer "):
         return False
     token = auth_header[7:]
-    return token == MCP_API_KEY
+    return hmac.compare_digest(token.encode(), MCP_API_KEY.encode())
 
 
 async def main_http(host: str = "0.0.0.0", port: int = 8001):
